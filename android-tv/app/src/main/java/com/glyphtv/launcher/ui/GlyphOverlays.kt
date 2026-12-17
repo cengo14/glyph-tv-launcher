@@ -117,30 +117,35 @@ class GlyphMenuRow(
         titleTv.apply {
             text = title
             setTextColor(if (danger) 0xFFFF7A80.toInt() else GlyphPalette.TEXT_PRIMARY)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             typeface = Typeface.DEFAULT_BOLD
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
         }
         left.addView(titleTv)
 
         subTv.apply {
             text = subtitle ?: ""
             setTextColor(GlyphPalette.TEXT_MUTED)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             typeface = Typeface.MONOSPACE
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
             visibility = if (subtitle.isNullOrBlank()) GONE else VISIBLE
         }
-        left.addView(subTv, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+        left.addView(subTv, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(2f)
         })
 
-        addView(left, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        addView(left, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12f) })
 
         valTv.apply {
             text = valueTag
             setTextColor(GlyphPalette.LED_WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            setPadding(dp(11f), dp(5f), dp(11f), dp(5f))
+            setPadding(dp(10f), dp(4f), dp(10f), dp(4f))
+            maxLines = 1
             visibility = if (valueTag.isNotEmpty()) VISIBLE else GONE
         }
         addView(valTv)
@@ -449,17 +454,28 @@ class AppContextOverlay(
         orientation = LinearLayout.VERTICAL
     }
 
-    private val panel = makeModalPanel(context, 430f)
+    private val panel = makeModalPanel(context, 440f).apply {
+        clipChildren = true
+        clipToPadding = true
+    }
 
     init {
         setBackgroundColor(0xDC000000.toInt())
+        setPadding(dp(36f), dp(26f), dp(36f), dp(26f))
 
         panel.addView(titleTv)
         panel.addView(pkgTv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(2f)
         })
         panel.addView(makeSectionDivider(context))
-        panel.addView(actionsContainer)
+        val scroll = ScrollView(context).apply {
+            isVerticalScrollBarEnabled = false
+            isFocusable = false
+            clipChildren = true
+            clipToPadding = true
+            addView(actionsContainer)
+        }
+        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val foot = TextView(context).apply {
             text = "GERİ TUŞU: İPTAL"
@@ -469,7 +485,7 @@ class AppContextOverlay(
             gravity = Gravity.CENTER
         }
         panel.addView(foot, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(12f)
+            topMargin = dp(10f)
         })
 
         addView(panel)
@@ -560,21 +576,26 @@ class SystemToolsOverlay(
         orientation = LinearLayout.VERTICAL
     }
 
-    private val panel = makeModalPanel(context, 640f)
+    private val panel = makeModalPanel(context, 650f).apply {
+        layoutParams = FrameLayout.LayoutParams(dp(650f), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+        clipChildren = true
+        clipToPadding = true
+    }
     private val titleTv = TextView(context).apply {
         text = "${SystemTools.getDeviceModelLabel()} // SİSTEM ARAÇLARI"
         setTextColor(GlyphPalette.TEXT_PRIMARY)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         typeface = Typeface.MONOSPACE
         letterSpacing = 0.1f
     }
     private val telBox = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(14f), dp(12f), dp(14f), dp(12f))
+        setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
     }
 
     init {
         setBackgroundColor(0xE0000000.toInt())
+        setPadding(dp(36f), dp(24f), dp(36f), dp(24f))
 
         panel.addView(titleTv)
         panel.addView(makeSectionDivider(context))
@@ -582,25 +603,27 @@ class SystemToolsOverlay(
         telBox.addView(ramStatsTv)
         telBox.addView(ramBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(8f)).apply {
             topMargin = dp(4f)
-            bottomMargin = dp(10f)
+            bottomMargin = dp(8f)
         })
         telBox.addView(storageStatsTv)
         telBox.addView(storageBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(8f)).apply {
             topMargin = dp(4f)
-            bottomMargin = dp(10f)
+            bottomMargin = dp(8f)
         })
         telBox.addView(deviceInfoTv)
 
         panel.addView(telBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = dp(14f)
+            bottomMargin = dp(10f)
         })
 
         val scroll = ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
             isFocusable = false
+            clipChildren = true
+            clipToPadding = true
             addView(actionsList)
         }
-        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(290f)))
+        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(panel)
     }
 
@@ -721,17 +744,22 @@ class CityPickerOverlay(
         orientation = LinearLayout.VERTICAL
     }
 
-    private val panel = makeModalPanel(context, 640f)
+    private val panel = makeModalPanel(context, 650f).apply {
+        layoutParams = FrameLayout.LayoutParams(dp(650f), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+        clipChildren = true
+        clipToPadding = true
+    }
     private val titleTv = TextView(context).apply {
         text = "HAVA DURUMU KONUMU SEÇ"
         setTextColor(GlyphPalette.TEXT_PRIMARY)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         typeface = Typeface.MONOSPACE
         letterSpacing = 0.1f
     }
 
     init {
         setBackgroundColor(0xE4000000.toInt())
+        setPadding(dp(36f), dp(24f), dp(36f), dp(24f))
 
         panel.addView(titleTv)
         panel.addView(makeSectionDivider(context))
@@ -751,15 +779,17 @@ class CityPickerOverlay(
         })
         searchRow.addView(wifiBtn)
         panel.addView(searchRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            bottomMargin = dp(12f)
+            bottomMargin = dp(10f)
         })
 
         val scroll = ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
             isFocusable = false
+            clipChildren = true
+            clipToPadding = true
             addView(resultsContainer)
         }
-        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(310f)))
+        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(panel)
 
         searchBtn.onFocusChangedCallback = { if (it) onMoveSound() }
@@ -880,36 +910,41 @@ class SettingsOverlay(
     private lateinit var rowSystemSettings: GlyphMenuRow
     private val allRows = mutableListOf<GlyphMenuRow>()
 
-    private val panel = makeModalPanel(context, 660f)
+    private val panel = makeModalPanel(context, 680f).apply {
+        layoutParams = FrameLayout.LayoutParams(dp(680f), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+        clipChildren = true
+        clipToPadding = true
+    }
     private val titleTv = TextView(context).apply {
         text = "GLYPH.TV AYARLARI"
         setTextColor(GlyphPalette.TEXT_PRIMARY)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         typeface = Typeface.MONOSPACE
         letterSpacing = 0.12f
     }
     private val verTv = TextView(context).apply {
-        text = "v1.0 · ${SystemTools.getDeviceModelLabel()}"
+        text = "v1.0.1 · ${SystemTools.getDeviceModelLabel()}"
         setTextColor(GlyphPalette.TEXT_MUTED)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
         typeface = Typeface.MONOSPACE
     }
     private val footerTv = TextView(context).apply {
         text = "OK: DEĞİŞTİR  ·  GERİ: KAPAT"
         setTextColor(GlyphPalette.TEXT_MUTED)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
         typeface = Typeface.MONOSPACE
     }
 
     init {
         setBackgroundColor(0xE0000000.toInt())
+        setPadding(dp(36f), dp(24f), dp(36f), dp(24f))
 
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             clipChildren = false
             clipToPadding = false
-            setPadding(0, dp(4f), 0, dp(4f))
+            setPadding(0, dp(2f), 0, dp(2f))
         }
         header.addView(titleTv, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         header.addView(verTv)
@@ -919,12 +954,14 @@ class SettingsOverlay(
         val scroll = ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
             isFocusable = false
-            addView(listContainer)
+            clipChildren = true
+            clipToPadding = true
+            addView(listContainer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
 
         panel.addView(header)
         panel.addView(makeSectionDivider(context))
-        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(360f)))
+        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         panel.addView(makeSectionDivider(context))
         panel.addView(footerTv)
         addView(panel)
@@ -1213,6 +1250,7 @@ class WeatherForecastOverlay(
 
     init {
         setBackgroundColor(0xE2000000.toInt())
+        setPadding(dp(36f), dp(24f), dp(36f), dp(24f))
 
         // Header
         val header = LinearLayout(context).apply {
