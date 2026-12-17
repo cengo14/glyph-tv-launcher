@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLYPH TV // Mi Stick 4K Launcher Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Doto:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="oled" data-icon-style="mono">
+  <!-- Subtle hardware dot-matrix substrate -->
+  <div class="hardware-grid" aria-hidden="true"></div>
+  <div class="ambient-glow" id="ambientGlow" aria-hidden="true"></div>
+
+  <!-- Main 16:9 TV Safe-Area Shell -->
+  <div class="tv-viewport" id="tvViewport">
+    <!-- TOP BAR: Minimal Telemetry & Quick Controls -->
+    <header class="status-bar" role="banner">
+      <div class="brand-cluster">
+        <span class="beacon-dot" aria-hidden="true"></span>
+        <span class="brand-name">GLYPH.TV</span>
+        <span class="brand-sep">//</span>
+        <span class="device-tag">MI STICK 4K</span>
+        <span class="ram-pill" id="ramPill" title="Tahmini bellek kullanımı">RAM 28 MB</span>
+      </div>
+
+      <div class="status-controls" role="toolbar" aria-label="Sistem kontrolleri">
+        <button
+          class="status-chip focusable"
+          data-zone="topbar"
+          data-col="0"
+          data-action="wifi"
+          id="btnWifi"
+          aria-label="Wi-Fi Durumu"
+        >
+          <span class="glyph-bars" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="chip-label">5GHz</span>
+        </button>
+
+        <button
+          class="status-chip focusable"
+          data-zone="topbar"
+          data-col="1"
+          data-action="bluetooth"
+          id="btnBt"
+          aria-label="Bluetooth Kumanda"
+        >
+          <svg class="chip-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M6 6.5L14 13.5L10 17V3L14 6.5L6 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="chip-label">MI RC</span>
+        </button>
+
+        <button
+          class="status-chip focusable"
+          data-zone="topbar"
+          data-col="2"
+          data-action="screensaver"
+          id="btnScreensaver"
+          aria-label="Ekran Koruyucu"
+        >
+          <svg class="chip-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M15.5 12.2A6 6 0 0 1 7.8 4.5a6.2 6.2 0 1 0 7.7 7.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span class="chip-label">UYKU</span>
+        </button>
+
+        <button
+          class="status-chip focusable"
+          data-zone="topbar"
+          data-col="3"
+          data-action="settings"
+          id="btnSettings"
+          aria-label="Ayarlar"
+        >
+          <svg class="chip-svg" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span class="chip-label">AYARLAR</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO WIDGET DECK: Dot-Matrix Clock + Circular Glyph Matrix Weather -->
+    <section class="widget-deck" aria-label="Saat ve Hava Durumu">
+      <!-- Clock Module -->
+      <article
+        class="widget-card clock-card focusable"
+        tabindex="0"
+        data-zone="widgets"
+        data-col="0"
+        data-action="clock"
+        id="widgetClock"
+        aria-label="Saat Widgeti"
+      >
+        <div class="glyph-frame" aria-hidden="true">
+          <span class="gf-seg gf-top"></span>
+          <span class="gf-seg gf-right"></span>
+          <span class="gf-seg gf-bottom"></span>
+          <span class="gf-seg gf-left"></span>
+          <span class="gf-beacon"></span>
+        </div>
+
+        <div class="card-meta">
+          <span class="meta-label">
+            <span class="meta-dot"></span>
+            SİSTEM SAATİ
+          </span>
+          <span class="meta-code" id="clockModeLabel">24H · LED MATRIX</span>
+        </div>
+
+        <div class="clock-stage">
+          <canvas id="clockCanvas" width="660" height="190" aria-label="Nokta matris dijital saat"></canvas>
+        </div>
+
+        <div class="clock-footer">
+          <div class="date-display" id="dateDisplay">PERŞEMBE, 17 ARALIK 2026</div>
+          <div class="seconds-track" aria-hidden="true">
+            <canvas id="secondsCanvas" width="240" height="14"></canvas>
+          </div>
+        </div>
+      </article>
+
+      <!-- Weather Module -->
+      <article
+        class="widget-card weather-card focusable"
+        tabindex="0"
+        data-zone="widgets"
+        data-col="1"
+        data-action="weather"
+        id="widgetWeather"
+        aria-label="Hava Durumu Widgeti"
+      >
+        <div class="glyph-frame" aria-hidden="true">
+          <span class="gf-seg gf-top"></span>
+          <span class="gf-seg gf-right"></span>
+          <span class="gf-seg gf-bottom"></span>
+          <span class="gf-seg gf-left"></span>
+          <span class="gf-beacon"></span>
+        </div>
+
+        <div class="card-meta">
+          <span class="meta-label">
+            <span class="meta-dot red"></span>
+            GLYPH HAVA DURUMU
+          </span>
+          <span class="meta-code" id="weatherSourceTag">OPEN-METEO · OK: DEĞİŞTİR</span>
+        </div>
+
+        <div class="weather-body">
+          <div class="glyph-disc-wrap">
+            <canvas id="weatherCanvas" width="196" height="196" aria-label="Glyph matris hava durumu animasyonu"></canvas>
+          </div>
+
+          <div class="weather-info">
+            <div class="weather-city-row">
+              <span class="weather-city" id="weatherCity">İSTANBUL</span>
+              <span class="weather-live-badge" id="weatherLiveBadge">CANLI</span>
+            </div>
+            <div class="weather-temp" id="weatherTemp">14°</div>
+            <div class="weather-desc" id="weatherDesc">PARÇALI BULUTLU</div>
+
+            <div class="weather-telemetry">
+              <div class="tel-item">
+                <span class="tel-key">HİSSEDİLEN</span>
+                <span class="tel-val" id="weatherFeels">12°</span>
+              </div>
+              <div class="tel-item">
+                <span class="tel-key">NEM</span>
+                <span class="tel-val" id="weatherHumidity">%64</span>
+              </div>
+              <div class="tel-item">
+                <span class="tel-key">RÜZGAR</span>
+                <span class="tel-val" id="weatherWind">14 KM/S</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- FAVORITE APPS DOCK -->
+    <section class="apps-section" aria-label="Favori Uygulamalar">
+      <div class="section-header">
+        <div class="section-title-group">
+          <span class="section-dot" aria-hidden="true"></span>
+          <h2 class="section-title">UYGULAMALAR</h2>
+          <span class="section-count" id="favCount">06</span>
+        </div>
+        <div class="section-hints">
+          <span><kbd>←↑↓→</kbd> GEZİN</span>
+          <span><kbd>ENTER</kbd> AÇ</span>
+          <span><kbd>UZUN ENTER / M</kbd> DÜZENLE</span>
+        </div>
+      </div>
+
+      <div class="apps-dock" id="favoritesRow" role="list">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- Minimal Bottom Hint Bar -->
+    <footer class="bottom-bar">
+      <div class="bottom-left" id="focusReadout">HAZIR // REKLAMSIZ ARAYÜZ</div>
+      <div class="bottom-right">
+        <span class="hint-pill">↓ TÜM UYGULAMALAR</span>
+        <span class="hint-pill">S: EKRAN KORUYUCU</span>
+        <span class="hint-pill">H: KUMANDA REHBERİ</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ALL APPS DRAWER -->
+  <div class="overlay-backdrop" id="drawerBackdrop" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Tüm Uygulamalar">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <span class="beacon-dot"></span>
+          <h2>TÜM UYGULAMALAR</h2>
+          <span class="drawer-sub" id="drawerCount">14 UYGULAMA</span>
+        </div>
+        <div class="drawer-tabs">
+          <button class="drawer-tab focusable active" data-zone="drawer-tabs" data-col="0" data-tab="active" id="tabActive">
+            AKTİF
+          </button>
+          <button class="drawer-tab focusable" data-zone="drawer-tabs" data-col="1" data-tab="hidden" id="tabHidden">
+            GİZLENENLER (<span id="hiddenCount">0</span>)
+          </button>
+          <button class="drawer-tab focusable" data-zone="drawer-tabs" data-col="2" data-tab="close" id="tabCloseDrawer">
+            KAPAT [ESC]
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-grid" id="drawerGrid" role="list">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="drawer-footer">
+        <span>UZUN ENTER veya M tuşu ile uygulamaları favorilere sabitleyebilir, sıralayabilir veya gizleyebilirsin.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP CONTEXT MENU (LONG-PRESS OK / M KEY) -->
+  <div class="overlay-backdrop" id="contextBackdrop" hidden>
+    <div class="context-sheet" role="dialog" aria-modal="true" aria-label="Uygulama Seçenekleri">
+      <div class="context-head">
+        <div class="context-app-badge" id="contextAppIcon"></div>
+        <div>
+          <h3 class="context-app-name" id="contextAppName">Uygulama</h3>
+          <p class="context-app-pkg" id="contextAppPkg">com.example.app</p>
+        </div>
+      </div>
+      <div class="context-actions" id="contextActions">
+        <!-- Populated by app.js -->
+      </div>
+      <div class="context-foot">ESC / GERİ: İPTAL</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="overlay-backdrop" id="settingsBackdrop" hidden>
+    <div class="settings-panel" role="dialog" aria-modal="true" aria-label="Glyph TV Ayarları">
+      <div class="settings-header">
+        <div class="drawer-title-group">
+          <span class="beacon-dot"></span>
+          <h2>GLYPH TV AYARLARI</h2>
+        </div>
+        <span class="meta-code">MI STICK 4K · v0.1 PROTOTİP</span>
+      </div>
+
+      <div class="settings-list" id="settingsList">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="settings-footer">
+        <span>← / → veya ENTER ile değeri değiştir · ESC ile kapat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP LAUNCH ANIMATION OVERLAY -->
+  <div class="launch-overlay" id="launchOverlay" hidden>
+    <div class="launch-card">
+      <canvas id="launchCanvas" width="128" height="128"></canvas>
+      <div class="launch-title" id="launchTitle">SMARTTUBE</div>
+      <div class="launch-sub" id="launchSub">BAŞLATILIYOR...</div>
+    </div>
+  </div>
+
+  <!-- OLED BURN-IN SAFE GLYPH SCREENSAVER -->
+  <div class="screensaver-overlay" id="screensaverOverlay" hidden>
+    <div class="screensaver-drift" id="screensaverDrift">
+      <canvas id="screensaverCanvas" width="520" height="150"></canvas>
+      <div class="screensaver-meta" id="screensaverMeta">İSTANBUL · 14° · ÇIKMAK İÇİN HERHANGİ BİR TUŞA BAS</div>
+    </div>
+  </div>
+
+  <!-- FLOATING REMOTE GUIDE (TOGGLE WITH H) -->
+  <aside class="remote-guide" id="remoteGuide" hidden>
+    <div class="rg-title">Mİ STİCK KUMANDA EŞLEŞMESİ</div>
+    <ul>
+      <li><kbd>↑ ↓ ← →</kbd> D-Pad Yön Tuşları</li>
+      <li><kbd>Enter</kbd> OK (Seç / Aç)</li>
+      <li><kbd>Uzun Enter</kbd> veya <kbd>M</kbd> Uygulama Menüsü</li>
+      <li><kbd>Esc</kbd> / <kbd>Backspace</kbd> Geri Tuşu</li>
+      <li><kbd>S</kbd> OLED Ekran Koruyucu</li>
+      <li><kbd>H</kbd> Bu Rehberi Gizle / Göster</li>
+    </ul>
+  </aside>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="glyph-toast" id="glyphToast" role="status" aria-live="polite"></div>
+
+  <script src="glyph-canvas.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

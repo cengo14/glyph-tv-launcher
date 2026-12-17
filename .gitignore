@@ -1,0 +1,15 @@
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Android / Gradle build outputs & local SDK path
+android-tv/local.properties
+android-tv/.gradle/
+android-tv/build/
+android-tv/app/build/
+android-tv/.idea/
+*.iml
+
+# Keystores (never commit release signing keys)
+*.jks
+*.keystore
